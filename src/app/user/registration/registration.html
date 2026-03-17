@@ -1,0 +1,51 @@
+<div class="mb-4 h2 text-success">
+    sign up
+</div>
+<form [formGroup] = 'form' (ngSubmit) = "onSubmit()" >
+    <div class="mb-3">
+        <input class="form-control bg-body-secondary"
+        placeholder = "Full Name" formControlName = "fullName">
+        <div class="error-feedback" 
+        *ngIf=" hasDisplayableError('fullName') &&
+         form.controls.fullName.hasError('required')">
+            Full name is required.
+        </div>
+    </div>
+       <div class="mb-3">
+        <input class="form-control bg-body-secondary"
+        placeholder = "Email" formControlName = "email">
+          <div class="error-feedback" *ngIf="hasDisplayableError('email')">
+            <div *ngIf="form.controls.email.hasError('required')">
+                Email is required.
+            </div>
+            <div *ngIf="form.controls.email.hasError('email')">
+                Please enter a valid email address.
+            </div>
+        </div>
+    </div>
+     <div class="mb-3">
+        <input  class="form-control bg-body-secondary"
+        placeholder = "Password" formControlName = "password">
+         <div class="error-feedback" *ngIf="hasDisplayableError('password')">
+            <ng-container [ngSwitch] = "form.controls.password.errors | firstkey" >
+
+                <div *ngSwitchCase="'required'">
+                    Password is required.
+                </div>
+                <div *ngSwitchCase="'minlength'">
+                    At least 6 characters are required.
+                </div>
+                 <div *ngSwitchCase="'pattern'">
+                    One or more special character(s).
+                </div>
+            </ng-container>
+        </div> 
+    </div>
+      <div class="mb-3">
+        <input  class="form-control bg-body-secondary"
+        placeholder = "Confirm Password" formControlName = "confirmPassword">
+    </div>
+    <div class="mt-4">
+        <button type="submit" class="btn btn-success w-100 rounded-3 ">Register</button>
+    </div>
+</form>
