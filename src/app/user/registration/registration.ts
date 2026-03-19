@@ -9,6 +9,8 @@ import {
 } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { FirstkeyPipe } from '../../shared/pipes/firstkey-pipe';
+import { Auth } from '../../shared/services/auth';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-registration',
@@ -17,8 +19,11 @@ import { FirstkeyPipe } from '../../shared/pipes/firstkey-pipe';
   templateUrl: './registration.html',
   styleUrl: './registration.css',
 })
-export class RegistrationComponent {           
-  private fb = inject(FormBuilder);            
+export class RegistrationComponent {    
+
+  private fb = inject(FormBuilder); 
+  private service: Auth = inject(Auth);   
+  private toastr:ToastrService = inject(ToastrService);      
    isSubmitted: boolean = false;
   passwordMatchValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
     const password = control.get('password');
@@ -58,7 +63,21 @@ export class RegistrationComponent {
 
   onSubmit() {
     this.isSubmitted = true;
-    console.log(this.form.value);
+    if (this.form.valid){
+     this.service.createUser(this.form.value)
+     .subscribe({
+      next:(res:any)=>{
+        if(res.succeeded){
+          this.form.reset();
+          this.isSubmitted = false;
+          this.toastr.success('New User Created','Registration Successful');
+        }
+        else
+        console.log('response:', res);
+      },
+      error:err=>{console.log(err)}
+     });
+    }
   }
    hasDisplayableError(controlName: string): boolean {
     const control = this.form.get(controlName);
